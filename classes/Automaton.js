@@ -8,8 +8,8 @@ export default class Automaton {
     colorAlive = "hsl(344, 77%, 48%)",
     colorDead = "hsl(344, 42%, 19%)",
 
-    birth = new Set([3, 6]),
-    survival = new Set([2, 3]),
+    birth = new Set([6, 7, 8]),
+    survival = new Set([3, 4, 5, 6, 7, 8]),
   } = {}) {
     this.width = width;
     this.height = height;
@@ -27,12 +27,28 @@ export default class Automaton {
     this.survival = survival;
   }
 
+  isBorder(x, y) {
+    return x === 0 || y === 0 || x === this.cols - 1 || y === this.rows - 1;
+  }
+
   randomise(prob) {
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
-        this.cells[y][x] = Math.random() < prob;
+        this.cells[y][x] = !this.isBorder(x, y) && Math.random() >= prob;
       }
     }
+  }
+
+  // Create a cave (call randomise() first)
+  generate(iterations = 8, smoothing = 1) {
+    // Cave render, a wall becomes floor with 6, 7 or 8 floor neighbours and survive with at least 3 floor neighbours
+    this.birth = new Set([6, 7, 8]);
+    this.survival = new Set([3, 4, 5, 6, 7, 8]);
+    for (let i = 0; i < iterations; i++) this.update();
+    // Smoothing of the caves to make little holes disappear and to have rounder shapes.
+    this.birth = new Set([4, 5, 6, 7, 8]);
+    this.survival = new Set([4, 5, 6, 7, 8]);
+    for (let i = 0; i < smoothing; i++) this.update();
   }
 
   draw(ctx) {
@@ -65,8 +81,11 @@ export default class Automaton {
   update() {
     const next = this.cells.map((row, y) =>
       row.map((alive, x) => {
+        if (this.isBorder(x, y)) return false;
         const nNeigbours = this.countNeighbours(x, y);
-        return alive ? this.survival.has(nNeigbours) : this.birth.has(nNeigbours);
+        return alive
+          ? this.survival.has(nNeigbours)
+          : this.birth.has(nNeigbours);
       }),
     );
     this.cells = next;

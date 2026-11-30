@@ -1,11 +1,25 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game of life</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+      canvas {
+        background-color: black;
+        width: 100dvw;
+        height: 100dvh;
+        display: block;
+      }
+    </style>
+    <script src="lib/mainloop.min.js"></script>
+    <script type="module" src="index.js"></script>
+  </head>
+  <body>
+    <canvas></canvas>
+  </body>
 </html>
