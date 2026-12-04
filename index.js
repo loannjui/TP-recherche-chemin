@@ -1,4 +1,4 @@
-import Automaton from "./classes/Automaton.js";
+import Game from "./classes/Game.js";
 
 const canvas = document.querySelector("canvas");
 const ctx = canvas.getContext("2d");
@@ -6,27 +6,29 @@ const ctx = canvas.getContext("2d");
 ctx.canvas.width = ctx.canvas.clientWidth;
 ctx.canvas.height = ctx.canvas.clientHeight;
 
-const automaton = new Automaton({
+const game = new Game({
   width: canvas.width,
   height: canvas.height,
-  tileSize: 10,
+  tileSize: 25,
+  speed: 0.3, // pixels per millisecond
 });
 
-automaton.randomise(0.55);
-automaton.generate();
+// Touch or click: choose a destination
+canvas.addEventListener("pointerdown", (e) => {
+  game.selectDestination(e.offsetX, e.offsetY);
+});
 
 /* Main Loop (tick, render and loop management) */
 function tickUpdate(dt) {
-
+  game.update(dt);
 }
 
-function tickRender(t) {
+function tickRender() {
   ctx.canvas.width = ctx.canvas.clientWidth;
   ctx.canvas.height = ctx.canvas.clientHeight;
-  automaton.draw(ctx);
+  game.draw(ctx);
 }
 
-MainLoop.setSimulationTimestep(1000 / 30);
 MainLoop.setUpdate(tickUpdate).setDraw(tickRender).start();
 
 document.addEventListener("visibilitychange", () => {

@@ -25,6 +25,18 @@ export default class Vector2 {
     return this;
   }
 
+  // Linear interpolation towards other: this + (other - this) * t.
+  // Modifies this and returns it, other is not modified.
+  lerp(other, t) {
+    this.x += (other.x - this.x) * t;
+    this.y += (other.y - this.y) * t;
+    return this;
+  }
+
+  distanceTo(other) {
+    return Math.hypot(other.x - this.x, other.y - this.y);
+  }
+
   multiply(scalar) {
     this.x *= scalar;
     this.y *= scalar;

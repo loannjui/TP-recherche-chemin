@@ -17,8 +17,9 @@ export default class Automaton {
     this.colorAlive = colorAlive;
     this.colorDead = colorDead;
 
-    this.cols = Math.floor(width / tileSize);
-    this.rows = Math.floor(height / tileSize);
+    // ceil: the last column/row may go past the edge, so the whole canvas is covered
+    this.cols = Math.ceil(width / tileSize);
+    this.rows = Math.ceil(height / tileSize);
     this.cells = Array.from({ length: this.rows }, () =>
       Array(this.cols).fill(false),
     );
@@ -27,28 +28,27 @@ export default class Automaton {
     this.survival = survival;
   }
 
+  // Convention: alive (true) = floor, dead (false) = wall
   isBorder(x, y) {
     return x === 0 || y === 0 || x === this.cols - 1 || y === this.rows - 1;
   }
 
+  // prob = proportion of alive cells (floor). Borders are always walls.
   randomise(prob) {
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
-        this.cells[y][x] = !this.isBorder(x, y) && Math.random() >= prob;
+        this.cells[y][x] = !this.isBorder(x, y) && Math.random() < prob;
       }
     }
   }
 
   // Create a cave (call randomise() first)
-  generate(iterations = 8, smoothing = 1) {
-    // Cave render, a wall becomes floor with 6, 7 or 8 floor neighbours and survive with at least 3 floor neighbours
+  generate(iterations = 8) {
+    // Cave rule B678/S345678: a wall becomes floor with 6, 7 or 8 floor neighbours,
+    // floor survives with at least 3 floor neighbours
     this.birth = new Set([6, 7, 8]);
     this.survival = new Set([3, 4, 5, 6, 7, 8]);
     for (let i = 0; i < iterations; i++) this.update();
-    // Smoothing of the caves to make little holes disappear and to have rounder shapes.
-    this.birth = new Set([4, 5, 6, 7, 8]);
-    this.survival = new Set([4, 5, 6, 7, 8]);
-    for (let i = 0; i < smoothing; i++) this.update();
   }
 
   draw(ctx) {
@@ -78,6 +78,7 @@ export default class Automaton {
     return count;
   }
 
+  // One generation, computed in a new grid. Borders stay walls.
   update() {
     const next = this.cells.map((row, y) =>
       row.map((alive, x) => {
