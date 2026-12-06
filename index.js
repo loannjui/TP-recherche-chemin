@@ -9,7 +9,8 @@ ctx.canvas.height = ctx.canvas.clientHeight;
 const game = new Game({
   width: canvas.width,
   height: canvas.height,
-  tileSize: 25,
+  tileSize: 40,
+  gap: 2,
   speed: 0.3, // pixels per millisecond
 });
 

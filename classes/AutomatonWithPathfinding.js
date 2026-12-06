@@ -21,16 +21,16 @@ export default class AutomatonWithPathFinding extends Automaton {
   // Cell -> center of the cell in pixels
   cellToPosition({ row, col }) {
     return new Vector2({
-      x: col * this.tileSize + this.tileSize / 2,
-      y: row * this.tileSize + this.tileSize / 2,
+      x: this.originX + col * this.tileSize + this.tileSize / 2,
+      y: this.originY + row * this.tileSize + this.tileSize / 2,
     });
   }
 
   // Pixels -> cell under that point
   positionToCell({ x, y }) {
     return {
-      row: Math.floor(y / this.tileSize),
-      col: Math.floor(x / this.tileSize),
+      row: Math.floor((y - this.originY) / this.tileSize),
+      col: Math.floor((x - this.originX) / this.tileSize),
     };
   }
 
@@ -118,7 +118,8 @@ export default class AutomatonWithPathFinding extends Automaton {
         ctx.save();
         /* Move to the cell center and turn towards the next cell,
          then draw an arrow pointing right */
-        ctx.translate(col * this.tileSize + s, row * this.tileSize + s);
+        const center = this.cellToPosition({ row, col });
+        ctx.translate(center.x, center.y);
         ctx.rotate(Math.atan2(next.row - row, next.col - col));
 
         ctx.beginPath();

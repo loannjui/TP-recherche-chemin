@@ -6,8 +6,8 @@ import Tweens from "./Tween.js";
 
 // Creates the terrain, the circle and the destination, and links them together.
 export default class Game {
-  constructor({ width, height, tileSize = 25, speed = 0.3 }) {
-    this.automaton = new AutomatonWithPathFinding({ width, height, tileSize });
+  constructor({ width, height, tileSize, gap, speed }) {
+    this.automaton = new AutomatonWithPathFinding({ width, height, tileSize, gap });
     const startCell = this.generateTerrain();
 
     this.circle = new Circle({

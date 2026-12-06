@@ -7,6 +7,7 @@ export default class Automaton {
     tileSize = window.innerWidth / 500,
     colorAlive = "hsl(344, 77%, 48%)",
     colorDead = "hsl(344, 42%, 19%)",
+    gap = 2,
 
     birth = new Set([6, 7, 8]),
     survival = new Set([3, 4, 5, 6, 7, 8]),
@@ -16,10 +17,14 @@ export default class Automaton {
     this.tileSize = tileSize;
     this.colorAlive = colorAlive;
     this.colorDead = colorDead;
+    this.gap = gap;
 
     // the last column/row may go past the edge, so the whole canvas is covered
     this.cols = Math.ceil(width / tileSize);
     this.rows = Math.ceil(height / tileSize);
+    // the overflow is split between both sides, so the grid is centred on the canvas
+    this.originX = Math.round((width - this.cols * tileSize) / 2);
+    this.originY = Math.round((height - this.rows * tileSize) / 2);
     this.cells = Array.from({ length: this.rows }, () =>
       Array(this.cols).fill(false),
     );
@@ -52,14 +57,17 @@ export default class Automaton {
   }
 
   draw(ctx) {
+    // half the gap on each side, so the square stays centred in its cell
+    const offset = this.gap / 2;
+    const size = this.tileSize - this.gap;
     for (let y = 0; y < this.rows; y++) {
       for (let x = 0; x < this.cols; x++) {
         ctx.fillStyle = this.cells[y][x] ? this.colorAlive : this.colorDead;
         ctx.fillRect(
-          x * this.tileSize,
-          y * this.tileSize,
-          this.tileSize - 1,
-          this.tileSize - 1,
+          this.originX + x * this.tileSize + offset,
+          this.originY + y * this.tileSize + offset,
+          size,
+          size,
         );
       }
     }
