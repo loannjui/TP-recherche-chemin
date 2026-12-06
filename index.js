@@ -18,6 +18,11 @@ canvas.addEventListener("pointerdown", (e) => {
   game.selectDestination(e.offsetX, e.offsetY);
 });
 
+// Button: generate a new terrain
+document.querySelector("#generate").addEventListener("click", () => {
+  game.regenerate();
+});
+
 /* Main Loop (tick, render and loop management) */
 function tickUpdate(dt) {
   game.update(dt);

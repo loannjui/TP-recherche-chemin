@@ -1,5 +1,5 @@
-// Moves a circle cell by cell by following the flow map of a grid.
-// One tween per cell, and only one active at a time.
+/* Moves a circle cell by cell by following the flow map of a grid.
+ One tween per cell, and only one active at a time.*/
 export default class PathFollower {
   constructor({ circle, grid, tweens, speed = 0.3 }) {
     this.circle = circle;
@@ -13,18 +13,19 @@ export default class PathFollower {
     return this.moveTween !== null;
   }
 
-  // Read the next cell in flowMap and animate the circle to its center.
-  // When the segment is done, start the next one, until flowMap gives false.
+  /* Read the next cell in flowMap and animate the circle to its center.
+  When the segment is done, start the next one, until flowMap gives false.*/
   moveToNextCell() {
     const next = this.grid.flowMap[this.circle.cell.row][this.circle.cell.col];
     if (!next) {
       this.moveTween = null; // arrived
       return;
     }
-
-    const start = this.circle.pos.clone(); // fixed during the whole tween
+    // fixed during the whole tween
+    const start = this.circle.pos.clone();
     const end = this.grid.cellToPosition(next);
-    const duration = start.distanceTo(end) / this.speed; // diagonals take longer
+    // diagonals take longer
+    const duration = start.distanceTo(end) / this.speed;
 
     this.moveTween = this.tweens.create({
       from: 0,

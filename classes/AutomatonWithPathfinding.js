@@ -7,8 +7,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     this.initFlowMap();
   }
 
-  // A cell is free if it is inside the grid and alive (floor).
-  // No wrapping: outside the grid is never free.
+  // Free = inside the grid and not a wall
   isFree(row, col) {
     return (
       row >= 0 &&
@@ -19,7 +18,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     );
   }
 
-  // Cell { row, col } -> position of its center on the canvas
+  // Cell -> center of the cell in pixels
   cellToPosition({ row, col }) {
     return new Vector2({
       x: col * this.tileSize + this.tileSize / 2,
@@ -27,7 +26,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     });
   }
 
-  // Position on the canvas -> cell { row, col } containing it
+  // Pixels -> cell under that point
   positionToCell({ x, y }) {
     return {
       row: Math.floor(y / this.tileSize),
@@ -35,7 +34,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     };
   }
 
-  // Random free cell, or null if the grid has no free cell
+  // Random free cell, or null if there is none
   getRandomFreeCell() {
     const freeCells = [];
     for (let row = 0; row < this.rows; row++) {
@@ -47,9 +46,8 @@ export default class AutomatonWithPathFinding extends Automaton {
     return freeCells[Math.floor(Math.random() * freeCells.length)];
   }
 
-  // Moore neighbourhood: the 8 cells around, diagonals included.
-  // A diagonal is only allowed if the two cells bordering the move are free,
-  // so the circle never cuts the corner of a wall.
+  /* The 8 free cells around. A diagonal needs both sides free
+   so the circle doesn't cut through a wall corner.*/
   getWalkableNeighbors({ row, col }) {
     const neighbors = [];
     for (let dRow = -1; dRow <= 1; dRow++) {
@@ -71,7 +69,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     return neighbors;
   }
 
-  // false = no next cell (not visited yet, wall, unreachable or destination)
+  // Empty the flow map. false = no next cell (wall, unreachable or destination)
   initFlowMap() {
     this.flowMap = [];
     for (let row = 0; row < this.rows; row++) {
@@ -82,25 +80,22 @@ export default class AutomatonWithPathFinding extends Automaton {
     }
   }
 
-  // Breadth-first search starting from the destination (must be a free cell).
-  // Explores the cave layer by layer and stores, for each reachable cell,
-  // the next cell to go to in order to get closer to the destination.
+  // Each reachable cell stores the next cell to go to.
   flowFieldTo(row, col) {
     this.initFlowMap();
-    // Queue of cells to explore (first in, first out)
-    const frontier = [];
-    frontier.push({ row, col });
-    // The destination points to itself so it counts as visited
+    // cells to explore, in order
+    const frontier = [{ row, col }];
+    // Mark the destination as visited
     this.flowMap[row][col] = { row, col };
 
     while (frontier.length > 0) {
       const cell = frontier.shift();
 
       this.getWalkableNeighbors(cell).forEach((next) => {
-        // Visit each cell only once
+        // Not visited yet
         if (this.flowMap[next.row][next.col] === false) {
           frontier.push(next);
-          // From "next", go to "cell" to get closer to the destination
+          // From "next", go to "cell"
           this.flowMap[next.row][next.col] = cell;
         }
       });
@@ -109,7 +104,7 @@ export default class AutomatonWithPathFinding extends Automaton {
     this.flowMap[row][col] = false;
   }
 
-  // Draw an arrow in each cell, pointing to its next cell.
+  // Draw an arrow in each cell, towards its next cell
   drawFlowMap(ctx) {
     const s = this.tileSize / 2;
     ctx.strokeStyle = "hsl(344, 42%, 19%)";
@@ -118,11 +113,11 @@ export default class AutomatonWithPathFinding extends Automaton {
     for (let row = 0; row < this.rows; row++) {
       for (let col = 0; col < this.cols; col++) {
         const next = this.flowMap[row][col];
-        if (!next) continue; // false: no next cell
+        if (!next) continue;
 
         ctx.save();
-        // The arrow is always drawn pointing right, around (0, 0).
-        // Move to the cell center and turn towards the next cell
+        /* Move to the cell center and turn towards the next cell,
+         then draw an arrow pointing right */
         ctx.translate(col * this.tileSize + s, row * this.tileSize + s);
         ctx.rotate(Math.atan2(next.row - row, next.col - col));
 

@@ -17,7 +17,7 @@ export default class Automaton {
     this.colorAlive = colorAlive;
     this.colorDead = colorDead;
 
-    // ceil: the last column/row may go past the edge, so the whole canvas is covered
+    // the last column/row may go past the edge, so the whole canvas is covered
     this.cols = Math.ceil(width / tileSize);
     this.rows = Math.ceil(height / tileSize);
     this.cells = Array.from({ length: this.rows }, () =>
@@ -28,7 +28,7 @@ export default class Automaton {
     this.survival = survival;
   }
 
-  // Convention: alive (true) = floor, dead (false) = wall
+  // alive (true) = floor, dead (false) = wall
   isBorder(x, y) {
     return x === 0 || y === 0 || x === this.cols - 1 || y === this.rows - 1;
   }
@@ -42,10 +42,10 @@ export default class Automaton {
     }
   }
 
-  // Create a cave (call randomise() first)
+  // Create a cave 
   generate(iterations = 8) {
-    // Cave rule B678/S345678: a wall becomes floor with 6, 7 or 8 floor neighbours,
-    // floor survives with at least 3 floor neighbours
+    /* Rule B678/S345678: a wall becomes floor with 6, 7 or 8 floor
+    neighbours, floor survives with at least 3 floor neighbours */
     this.birth = new Set([6, 7, 8]);
     this.survival = new Set([3, 4, 5, 6, 7, 8]);
     for (let i = 0; i < iterations; i++) this.update();
@@ -78,7 +78,7 @@ export default class Automaton {
     return count;
   }
 
-  // One generation, computed in a new grid. Borders stay walls.
+  // One generation. Borders stay walls.
   update() {
     const next = this.cells.map((row, y) =>
       row.map((alive, x) => {

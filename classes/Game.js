@@ -36,12 +36,26 @@ export default class Game {
     return cell;
   }
 
+  // Stop the movement, clear everything and regenerate the content
+  regenerate() {
+    this.tweens.deleteAll();
+    this.follower.moveTween = null;
+
+    const cell = this.generateTerrain();
+    this.automaton.initFlowMap();
+    this.circle.cell = cell;
+    this.circle.pos = this.automaton.cellToPosition(cell);
+    this.destination.set(null, false);
+  }
+
   // Choose the cell at canvas position (x, y) as destination and start moving
   selectDestination(x, y) {
-    if (this.follower.isMoving()) return; // ignore new destinations while moving
+    // ignore new destinations while moving
+    if (this.follower.isMoving()) return;
 
     const cell = this.automaton.positionToCell({ x, y });
-    if (!this.automaton.isFree(cell.row, cell.col)) return; // outside or wall
+    // outside or wall
+    if (!this.automaton.isFree(cell.row, cell.col)) return;
 
     this.automaton.flowFieldTo(cell.row, cell.col);
 
@@ -59,7 +73,7 @@ export default class Game {
     this.tweens.update(dt);
   }
 
-  // Draw order: cave, arrows, destination, circle
+  // Draw cave, arrows, destination, circle in this ordre
   draw(ctx) {
     this.automaton.draw(ctx);
     if (!this.destination.unreachable) this.automaton.drawFlowMap(ctx);
